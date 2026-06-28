@@ -6,775 +6,463 @@
 <title>Kitchino — Installation Follow-up Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
-:root {
-  --green: #22c55e;
-  --green-dark: #16a34a;
-  --green-light: #dcfce7;
-  --dark: #0f172a;
-  --card: #ffffff;
-  --bg: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #1e293b;
-  --muted: #64748b;
-  --orange: #f59e0b;
-  --blue: #3b82f6;
-  --red: #ef4444;
-  --purple: #8b5cf6;
-  --teal: #14b8a6;
-  --red: #ef4444;
-  --pink: #ec4899;
-  color-scheme: light;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-/* Top Nav */
-.topnav {
-  background: var(--dark);
-  padding: 0 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 56px;
-  position: sticky; top: 0; z-index: 100;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-}
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand-icon {
-  width: 34px; height: 34px; border-radius: 8px;
-  background: var(--green); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 16px; letter-spacing: -0.5px;
-}
-.brand-text { color: #fff; }
-.brand-name { font-size: 15px; font-weight: 700; line-height: 1.1; }
-.brand-sub { font-size: 10px; color: #94a3b8; letter-spacing: 0.04em; }
-.nav-right { display: flex; align-items: center; gap: 10px; }
-.btn-refresh {
-  background: transparent; border: 1px solid #334155; color: #94a3b8;
-  padding: 6px 14px; border-radius: 7px; font-size: 12px; cursor: pointer;
-  display: flex; align-items: center; gap: 6px; transition: all .2s;
-}
-.btn-refresh:hover { border-color: var(--green); color: var(--green); }
-.btn-connect {
-  background: var(--green); color: #fff; border: none;
-  padding: 6px 14px; border-radius: 7px; font-size: 12px; cursor: pointer;
-  font-weight: 600; display: flex; align-items: center; gap: 6px; transition: background .2s;
-}
-.btn-connect:hover { background: var(--green-dark); }
-.last-updated { font-size: 11px; color: #64748b; }
-
-/* Content */
-.content { padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
-
-/* Page Header */
-.page-header { margin-bottom: 22px; }
-.page-title { font-size: 22px; font-weight: 700; color: var(--text); }
-.page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
-
-/* Connect Modal */
-.modal-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,0.5); z-index: 200;
-  align-items: center; justify-content: center;
-}
-.modal-overlay.show { display: flex; }
-.modal {
-  background: #fff; border-radius: 14px; padding: 28px;
-  width: 480px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-}
-.modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
-.modal p { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.6; }
-.modal label { font-size: 12px; font-weight: 600; color: var(--text); display: block; margin-bottom: 5px; }
-.modal input {
-  width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
-  padding: 9px 12px; font-size: 13px; outline: none; margin-bottom: 16px;
-  transition: border-color .2s;
-}
-.modal input:focus { border-color: var(--green); }
-.modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
-.btn-cancel { background: #f1f5f9; border: none; padding: 8px 16px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--muted); }
-.btn-load { background: var(--green); color: #fff; border: none; padding: 8px 18px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.instructions {
-  background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
-  padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 18px;
-}
-.instructions code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
-
-/* KPI Cards */
-.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-.kpi-card {
-  background: var(--card); border-radius: 12px; padding: 18px 20px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border);
-  position: relative; overflow: hidden;
-}
-.kpi-card::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-}
-.kpi-card.green::before { background: var(--green); }
-.kpi-card.orange::before { background: var(--orange); }
-.kpi-card.blue::before { background: var(--blue); }
-.kpi-card.purple::before { background: var(--purple); }
-.kpi-card.teal::before   { background: var(--teal); }
-.kpi-card.red::before    { background: var(--red); }
-.kpi-card.pink::before   { background: var(--pink); }
-.kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.kpi-value { font-size: 36px; font-weight: 800; color: var(--text); margin: 6px 0 4px; line-height: 1; }
-.kpi-sub { font-size: 12px; color: var(--muted); }
-.kpi-icon { position: absolute; right: 18px; top: 18px; font-size: 22px; opacity: 0.15; }
-
-/* Charts row */
-.charts-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-.chart-card {
-  background: var(--card); border-radius: 12px; padding: 20px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border);
-}
-.card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
-.card-title span { color: var(--muted); font-weight: 400; font-size: 12px; }
-.chart-wrap { height: 200px; position: relative; }
-
-/* Table section */
-.table-section {
-  background: var(--card); border-radius: 12px; padding: 20px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border);
-  margin-bottom: 20px;
-}
-.table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-.section-title { font-size: 14px; font-weight: 700; }
-.count-badge { background: #eff6ff; color: var(--blue); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
-.filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.filter-row input, .filter-row select {
-  border: 1.5px solid var(--border); border-radius: 8px;
-  padding: 7px 11px; font-size: 12px; color: var(--text); background: #f8fafc;
-  outline: none; transition: border-color .2s;
-}
-.filter-row input:focus, .filter-row select:focus { border-color: var(--green); background: #fff; }
-.filter-row input { min-width: 200px; }
-
-/* Table */
-.tbl-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-thead th {
-  background: #f8fafc; padding: 10px 12px; text-align: left;
-  font-size: 11px; font-weight: 600; color: var(--muted);
-  text-transform: uppercase; letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border); white-space: nowrap;
-}
-tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .15s; }
-tbody tr:hover { background: #f8fafc; }
-tbody td { padding: 10px 12px; color: var(--text); }
-tbody td.muted { color: var(--muted); }
-
-/* Status pills */
-.pill {
-  display: inline-block; padding: 3px 9px; border-radius: 20px;
-  font-size: 11px; font-weight: 600; white-space: nowrap;
-}
-.pill-completed { background: #dcfce7; color: #166534; }
-.pill-inprogress { background: #fef3c7; color: #92400e; }
-.pill-client { background: #dbeafe; color: #1e40af; }
-.pill-marble { background: #ede9fe; color: #5b21b6; }
-.pill-other { background: #f1f5f9; color: #475569; }
-
-/* Pagination */
-.pagination { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; }
-.page-btn {
-  border: 1.5px solid var(--border); background: #fff; color: var(--text);
-  padding: 5px 12px; border-radius: 7px; font-size: 12px; cursor: pointer; transition: all .15s;
-}
-.page-btn:hover { border-color: var(--green); color: var(--green); }
-.page-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
-.page-info { font-size: 12px; color: var(--muted); }
-
-/* Loading/empty */
-.state-box { text-align: center; padding: 60px 20px; color: var(--muted); }
-.state-box .icon { font-size: 40px; margin-bottom: 10px; }
-.state-box h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
-.state-box p { font-size: 13px; }
-
-.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #e2e8f0; border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Footer */
-.footer { text-align: center; padding: 20px; font-size: 11px; color: #94a3b8; }
-
-@media (max-width: 900px) {
-  .kpi-row { grid-template-columns: 1fr 1fr; }
-  .charts-row { grid-template-columns: 1fr; }
-  .content { padding: 16px; }
-}
-@media (max-width: 500px) {
-  .kpi-row { grid-template-columns: 1fr; }
-}
+:root{--green:#22c55e;--green-dark:#16a34a;--dark:#0f172a;--card:#ffffff;--bg:#f1f5f9;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--orange:#f59e0b;--blue:#3b82f6;--red:#ef4444;--purple:#8b5cf6;--teal:#14b8a6;--pink:#ec4899;--indigo:#6366f1;color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.topnav{background:var(--dark);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-icon{width:34px;height:34px;border-radius:8px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;}
+.brand-name{font-size:15px;font-weight:700;color:#fff;line-height:1.1;}
+.brand-sub{font-size:10px;color:#94a3b8;letter-spacing:.04em;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.btn-refresh{background:transparent;border:1px solid #334155;color:#94a3b8;padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-refresh:hover{border-color:var(--green);color:var(--green);}
+.btn-connect{background:var(--green);color:#fff;border:none;padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:6px;}
+.btn-connect:hover{background:var(--green-dark);}
+.last-updated{font-size:11px;color:#64748b;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:28px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:6px;}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6;}
+.modal label{font-size:12px;font-weight:600;display:block;margin-bottom:5px;}
+.modal input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;outline:none;margin-bottom:16px;transition:border-color .2s;}
+.modal input:focus{border-color:var(--green);}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;}
+.btn-cancel{background:#f1f5f9;border:none;padding:8px 16px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--muted);}
+.btn-load{background:var(--green);color:#fff;border:none;padding:8px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;}
+.instructions{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:18px;}
+.instructions code{background:#e2e8f0;padding:1px 5px;border-radius:4px;font-size:11px;}
+.content{padding:24px 28px;max-width:1400px;margin:0 auto;}
+.page-header{margin-bottom:20px;}
+.page-title{font-size:22px;font-weight:700;}
+.page-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.tab-nav{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap;}
+.tab-btn{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .15s;}
+.tab-btn.active{background:var(--dark);color:#fff;border-color:var(--dark);}
+.tab-btn:hover:not(.active){border-color:var(--green);color:var(--green);}
+.tab-section{display:none;}
+.tab-section.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+.kpi-card{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--border);position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-card.green::before{background:var(--green);}
+.kpi-card.blue::before{background:var(--blue);}
+.kpi-card.orange::before{background:var(--orange);}
+.kpi-card.purple::before{background:var(--purple);}
+.kpi-card.teal::before{background:var(--teal);}
+.kpi-card.red::before{background:var(--red);}
+.kpi-card.pink::before{background:var(--pink);}
+.kpi-card.indigo::before{background:var(--indigo);}
+.kpi-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.kpi-label-ar{font-size:12px;font-weight:700;color:var(--muted);direction:rtl;text-align:right;}
+.kpi-value{font-size:32px;font-weight:800;color:var(--text);margin:5px 0 3px;line-height:1;}
+.kpi-sub{font-size:11px;color:var(--muted);}
+.kpi-icon{position:absolute;right:16px;top:16px;font-size:20px;opacity:.15;}
+.pipeline-row{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;}
+.stage-card{flex:1;min-width:100px;background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--border);text-align:center;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.stage-card::after{content:'›';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:#cbd5e1;font-size:20px;z-index:1;}
+.stage-card:last-child::after{display:none;}
+.stage-count{font-size:26px;font-weight:800;}
+.stage-name{font-size:10px;color:var(--muted);margin-top:4px;direction:rtl;font-weight:600;line-height:1.3;}
+.stage-bar{height:4px;border-radius:2px;margin-top:8px;background:#e2e8f0;}
+.stage-fill{height:100%;border-radius:2px;transition:width .4s;}
+.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.charts-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.chart-card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--border);}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.card-sub{color:var(--muted);font-weight:400;font-size:11px;}
+.chart-wrap{height:200px;position:relative;}
+.chart-wrap-lg{height:260px;position:relative;}
+.table-section{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--border);margin-bottom:16px;}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.section-title{font-size:14px;font-weight:700;}
+.count-badge{background:#eff6ff;color:var(--blue);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.badge-red{background:#fee2e2;color:var(--red);}
+.badge-orange{background:#fff7ed;color:#9a3412;}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-row input,.filter-row select{border:1.5px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--text);background:#f8fafc;outline:none;transition:border-color .2s;}
+.filter-row input:focus,.filter-row select:focus{border-color:var(--green);background:#fff;}
+.filter-row input{min-width:200px;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{background:#f8fafc;padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid #f1f5f9;transition:background .15s;}
+tbody tr:hover{background:#f8fafc;}
+tbody td{padding:10px 12px;color:var(--text);}
+tbody td.muted{color:var(--muted);font-size:12px;}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;direction:rtl;}
+.pill-done{background:#dcfce7;color:#166534;}
+.pill-client{background:#dbeafe;color:#1e40af;}
+.pill-marble{background:#ede9fe;color:#5b21b6;}
+.pill-notes{background:#fef3c7;color:#92400e;}
+.pill-progress{background:#fff7ed;color:#9a3412;}
+.pill-scheduled{background:#e0e7ff;color:#3730a3;}
+.pill-default{background:#f1f5f9;color:#475569;}
+.pbar{height:6px;background:#e2e8f0;border-radius:3px;min-width:60px;}
+.pbar-fill{height:100%;border-radius:3px;transition:width .3s;}
+.pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;}
+.page-btn{border:1.5px solid var(--border);background:#fff;color:var(--text);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;transition:all .15s;}
+.page-btn:hover{border-color:var(--green);color:var(--green);}
+.page-btn:disabled{opacity:.4;cursor:default;}
+.page-info{font-size:12px;color:var(--muted);}
+.state-box{text-align:center;padding:60px 20px;color:var(--muted);}
+.state-box .icon{font-size:40px;margin-bottom:10px;}
+.state-box h3{font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text);}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #e2e8f0;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.footer{text-align:center;padding:20px;font-size:11px;color:#94a3b8;}
+@media(max-width:900px){.kpi-row{grid-template-columns:1fr 1fr;}.charts-row,.charts-row-2{grid-template-columns:1fr;}.content{padding:16px;}}
+@media(max-width:500px){.kpi-row{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
-
-<!-- Top Nav -->
 <nav class="topnav">
   <div class="brand">
     <div class="brand-icon">K</div>
-    <div class="brand-text">
-      <div class="brand-name">Kitchino</div>
-      <div class="brand-sub">INSTALLATION FOLLOW-UP</div>
-    </div>
+    <div><div class="brand-name">Kitchino</div><div class="brand-sub">INSTALLATION FOLLOW-UP</div></div>
   </div>
   <div class="nav-right">
     <span class="last-updated" id="lastUpdated"></span>
-    <button class="btn-refresh" onclick="loadData()" id="refreshBtn">
-      <span id="refreshIcon">↻</span> Refresh
-    </button>
-    <button class="btn-connect" onclick="openModal()">⚙ Connect Sheet</button>
+    <button class="btn-refresh" onclick="loadData()"><span id="refreshIcon">&#8635;</span> Refresh</button>
+    <button class="btn-connect" onclick="openModal()">&#9881; Connect Sheet</button>
   </div>
 </nav>
-
-<!-- Connect Modal -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
-    <h3>🔗 Connect Google Sheet</h3>
-    <p>Paste your Google Apps Script Web App URL to load live data from the Installation Follow-up sheet.</p>
-    <div class="instructions">
-      <strong>How to set up:</strong><br>
-      1. Open your Google Sheet → <code>Extensions</code> → <code>Apps Script</code><br>
-      2. Paste the provided script (see below)<br>
-      3. Click <code>Deploy</code> → <code>New Deployment</code> → Web App<br>
-      4. Set <em>Execute as: Me</em> · <em>Access: Anyone</em><br>
-      5. Copy the Web App URL and paste it here
-    </div>
+    <h3>&#128279; Connect Google Sheet</h3>
+    <p>Paste your Google Apps Script Web App URL to load live installation data.</p>
+    <div class="instructions"><strong>Setup:</strong><br>1. Open Sheet &#8594; <code>Extensions</code> &#8594; <code>Apps Script</code><br>2. Paste the InstallationConnector.gs script<br>3. <code>Deploy</code> &#8594; New Deployment &#8594; Web App (Execute as: Me, Access: Anyone)<br>4. Copy URL and paste below</div>
     <label>Apps Script Web App URL</label>
     <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-load" onclick="saveAndLoad()">Connect & Load</button>
+      <button class="btn-load" onclick="saveAndLoad()">Connect &amp; Load</button>
     </div>
   </div>
 </div>
-
-<!-- Main Content -->
 <div class="content">
-
   <div class="page-header">
-    <div class="page-title">📦 Installation Follow-up Dashboard</div>
-    <div class="page-sub" id="pageSubtitle">Kitchino — High-End Kitchens & Furniture, Egypt</div>
+    <div class="page-title">&#128230; Installation Follow-up Dashboard</div>
+    <div class="page-sub" id="pageSubtitle">Kitchino &#8212; High-End Kitchens &amp; Furniture, Egypt</div>
   </div>
-
-  <!-- Loading State -->
-  <div class="state-box" id="loadingState">
-    <div class="icon"><span class="spinner"></span></div>
-    <h3 style="margin-top:12px">Loading data...</h3>
-    <p>Fetching from Google Sheets</p>
-  </div>
-
-  <!-- Connect State -->
-  <div class="state-box" id="connectState" style="display:none">
-    <div class="icon">📊</div>
-    <h3>Connect your Google Sheet</h3>
-    <p>Click <strong>⚙ Connect Sheet</strong> in the top right to link your installation data.</p>
-  </div>
-
-  <!-- Dashboard -->
+  <div class="state-box" id="loadingState"><div class="icon"><span class="spinner"></span></div><h3 style="margin-top:12px">Loading data...</h3><p>Fetching from Google Sheets</p></div>
+  <div class="state-box" id="connectState" style="display:none"><div class="icon">&#128202;</div><h3>Connect your Google Sheet</h3><p>Click <strong>&#9881; Connect Sheet</strong> to link your installation data.</p></div>
   <div id="dashboard" style="display:none">
-
-    <!-- KPI Cards -->
-    <div class="kpi-row">
-      <div class="kpi-card green">
-        <div class="kpi-icon">✅</div>
-        <div class="kpi-label">Total Projects</div>
-        <div class="kpi-value" id="kpiTotal">—</div>
-        <div class="kpi-sub" id="kpiTotalSub">All records</div>
-      </div>
-      <div class="kpi-card blue">
-        <div class="kpi-icon">🏁</div>
-        <div class="kpi-label">Completed</div>
-        <div class="kpi-value" id="kpiCompleted">—</div>
-        <div class="kpi-sub" id="kpiRate">—% completion rate</div>
-      </div>
-      <div class="kpi-card orange">
-        <div class="kpi-icon">🔧</div>
-        <div class="kpi-label">In Progress</div>
-        <div class="kpi-value" id="kpiInProgress">—</div>
-        <div class="kpi-sub">Active installations</div>
-      </div>
-      <div class="kpi-card purple">
-        <div class="kpi-icon">👷</div>
-        <div class="kpi-label">Technicians</div>
-        <div class="kpi-value" id="kpiTechs">—</div>
-        <div class="kpi-sub">Active in field</div>
-      </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab(event,'overview')">&#128202; Overview</button>
+      <button class="tab-btn" onclick="switchTab(event,'pipeline')">&#128260; Pipeline</button>
+      <button class="tab-btn" onclick="switchTab(event,'performance')">&#9889; Performance</button>
+      <button class="tab-btn" onclick="switchTab(event,'technicians')">&#128119; Technicians</button>
+      <button class="tab-btn" onclick="switchTab(event,'delays')">&#9200; Delays</button>
+      <button class="tab-btn" onclick="switchTab(event,'projects')">&#128203; All Projects</button>
     </div>
-
-
-    <!-- KPI Row 2 — Status Breakdown -->
-    <div class="kpi-row" style="margin-top:-6px">
-      <div class="kpi-card teal">
-        <div class="kpi-icon">🤝</div>
-        <div class="kpi-label">استلام العميل</div>
-        <div class="kpi-value" id="kpiClientAccept">—</div>
-        <div class="kpi-sub">Client acceptance</div>
+    <!-- OVERVIEW -->
+    <div class="tab-section active" id="tab-overview">
+      <div class="kpi-row">
+        <div class="kpi-card green"><div class="kpi-icon">&#128230;</div><div class="kpi-label">Total Projects</div><div class="kpi-value" id="oTotal">&#8212;</div><div class="kpi-sub" id="oTotalSub">All records</div></div>
+        <div class="kpi-card blue"><div class="kpi-icon">&#9989;</div><div class="kpi-label">Completed</div><div class="kpi-value" id="oCompleted">&#8212;</div><div class="kpi-sub" id="oRate">&#8212;</div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">&#128295;</div><div class="kpi-label">In Progress</div><div class="kpi-value" id="oInProg">&#8212;</div><div class="kpi-sub">Active installations</div></div>
+        <div class="kpi-card purple"><div class="kpi-icon">&#128119;</div><div class="kpi-label">&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</div><div class="kpi-value" id="oTechs">&#8212;</div><div class="kpi-sub">Active technicians</div></div>
       </div>
-      <div class="kpi-card red">
-        <div class="kpi-icon">📝</div>
-        <div class="kpi-label">ملاحظات التسليم</div>
-        <div class="kpi-value" id="kpiDeliveryNotes">—</div>
-        <div class="kpi-sub">Delivery notes pending</div>
+      <div class="kpi-row">
+        <div class="kpi-card teal"><div class="kpi-icon">&#129309;</div><div class="kpi-label-ar">&#1575;&#1587;&#1578;&#1604;&#1575;&#1605; &#1575;&#1604;&#1593;&#1605;&#1610;&#1604;</div><div class="kpi-value" id="oClientAccept">&#8212;</div><div class="kpi-sub">Client acceptance stage</div></div>
+        <div class="kpi-card red"><div class="kpi-icon">&#128221;</div><div class="kpi-label-ar">&#1605;&#1604;&#1575;&#1581;&#1592;&#1575;&#1578; &#1575;&#1604;&#1578;&#1587;&#1604;&#1610;&#1605;</div><div class="kpi-value" id="oDeliveryNotes">&#8212;</div><div class="kpi-sub">Delivery notes pending</div></div>
+        <div class="kpi-card indigo"><div class="kpi-icon">&#128197;</div><div class="kpi-label-ar">&#1605;&#1608;&#1593;&#1583; &#1578;&#1585;&#1603;&#1610;&#1576;</div><div class="kpi-value" id="oScheduled">&#8212;</div><div class="kpi-sub">Scheduled &#8212; not yet started</div></div>
+        <div class="kpi-card pink"><div class="kpi-icon">&#129704;</div><div class="kpi-label-ar">&#1578;&#1585;&#1603;&#1610;&#1576; &#1585;&#1582;&#1575;&#1605;</div><div class="kpi-value" id="oMarble">&#8212;</div><div class="kpi-sub">Marble installation stage</div></div>
       </div>
-      <div class="kpi-card pink">
-        <div class="kpi-icon">📅</div>
-        <div class="kpi-label">موعد تركيب</div>
-        <div class="kpi-value" id="kpiScheduled">—</div>
-        <div class="kpi-sub">Scheduled — not yet started</div>
+      <div class="charts-row">
+        <div class="chart-card"><div class="card-title">Status Breakdown <span class="card-sub" id="statusCount"></span></div><div class="chart-wrap"><canvas id="statusChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576; <span class="card-sub">by project count</span></div><div class="chart-wrap"><canvas id="techChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Product Mix <span class="card-sub">by volume</span></div><div class="chart-wrap"><canvas id="productChart"></canvas></div></div>
       </div>
-      <div class="kpi-card purple">
-        <div class="kpi-icon">🪨</div>
-        <div class="kpi-label">تركيب رخام</div>
-        <div class="kpi-value" id="kpiMarble">—</div>
-        <div class="kpi-sub">Marble installation stage</div>
-      </div>
-    </div>
-    <!-- Charts -->
-    <div class="charts-row">
-      <div class="chart-card">
-        <div class="card-title">Status Breakdown <span id="statusCount"></span></div>
-        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="card-title">Top Technicians <span>by project count</span></div>
-        <div class="chart-wrap"><canvas id="techChart"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="card-title">Product Types <span>by volume</span></div>
-        <div class="chart-wrap"><canvas id="productChart"></canvas></div>
-      </div>
-    </div>
-
-    <!-- Active Installations Table -->
-    <div class="table-section">
-      <div class="table-header">
-        <div>
-          <div class="section-title">🔧 Active Installations</div>
+      <div class="table-section">
+        <div class="table-header"><div class="section-title">&#128295; Active Installations</div><span class="count-badge" id="activeCountBadge">0</span></div>
+        <div class="filter-row">
+          <input type="text" id="searchActive" placeholder="&#128269; Search client or project #..." oninput="renderActive()">
+          <select id="filterStatusActive" onchange="renderActive()"><option value="">All statuses</option></select>
+          <select id="filterTechActive" onchange="renderActive()"><option value="">&#1603;&#1604; &#1575;&#1604;&#1601;&#1606;&#1610;&#1610;&#1606;</option></select>
         </div>
-        <span class="count-badge" id="activeCountBadge">0</span>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Client</th><th>Product</th><th>Project #</th><th>Address</th><th>Status</th><th>&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</th><th>Install Start</th></tr></thead><tbody id="activeBody"></tbody></table></div>
+        <div class="pagination" id="activePag"></div>
       </div>
-      <div class="filter-row" style="margin-bottom:14px">
-        <input type="text" id="searchActive" placeholder="🔍  Search client or project #..." oninput="renderActiveTable()">
-        <select id="filterStatusActive" onchange="renderActiveTable()">
-          <option value="">All statuses</option>
-        </select>
-        <select id="filterTechActive" onchange="renderActiveTable()">
-          <option value="">كل الفنيين</option>
-        </select>
-      </div>
-      <div class="tbl-wrap">
-        <table id="activeTable">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Client</th>
-              <th>Product</th>
-              <th>Project #</th>
-              <th>Address</th>
-              <th>Status</th>
-              <th>فنى التركيب</th>
-              <th>Install Start</th>
-            </tr>
-          </thead>
-          <tbody id="activeTableBody"></tbody>
-        </table>
-      </div>
-      <div class="pagination" id="activePagination"></div>
     </div>
-
-    <!-- All Projects Table -->
-    <div class="table-section">
-      <div class="table-header">
-        <div>
-          <div class="section-title">📋 All Projects</div>
+    <!-- PIPELINE -->
+    <div class="tab-section" id="tab-pipeline">
+      <div class="kpi-row">
+        <div class="kpi-card green"><div class="kpi-icon">&#127937;</div><div class="kpi-label">Completion Rate</div><div class="kpi-value" id="pipRate">&#8212;</div><div class="kpi-sub">of all projects</div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">&#8987;</div><div class="kpi-label">Avg Days/Project</div><div class="kpi-value" id="pipAvgDays">&#8212;</div><div class="kpi-sub">installation duration</div></div>
+        <div class="kpi-card blue"><div class="kpi-icon">&#128064;</div><div class="kpi-label">Avg Visits/Project</div><div class="kpi-value" id="pipAvgVisits">&#8212;</div><div class="kpi-sub">site visits logged</div></div>
+        <div class="kpi-card red"><div class="kpi-icon">&#128680;</div><div class="kpi-label">Overdue</div><div class="kpi-value" id="pipOverdue">&#8212;</div><div class="kpi-sub">past delivery date</div></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;">Installation Pipeline &#8212; Projects by Stage</div>
+      <div class="pipeline-row" id="pipelineRow"></div>
+      <div class="charts-row-2">
+        <div class="chart-card"><div class="card-title">Projects per Stage</div><div class="chart-wrap-lg"><canvas id="stageBarChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Completion Rate by Product Type</div><div class="chart-wrap-lg"><canvas id="productCompChart"></canvas></div></div>
+      </div>
+    </div>
+    <!-- PERFORMANCE -->
+    <div class="tab-section" id="tab-performance">
+      <div class="kpi-row">
+        <div class="kpi-card green"><div class="kpi-icon">&#128197;</div><div class="kpi-label">Avg Install Days</div><div class="kpi-value" id="perfAvgDays">&#8212;</div><div class="kpi-sub">per project</div></div>
+        <div class="kpi-card blue"><div class="kpi-icon">&#128064;</div><div class="kpi-label">Avg Site Visits</div><div class="kpi-value" id="perfAvgVisits">&#8212;</div><div class="kpi-sub">per project</div></div>
+        <div class="kpi-card teal"><div class="kpi-icon">&#8987;</div><div class="kpi-label">Avg Supply-to-Start</div><div class="kpi-value" id="perfAvgGap">&#8212;</div><div class="kpi-sub">days from supply to install</div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">&#127937;</div><div class="kpi-label">On-Time Rate</div><div class="kpi-value" id="perfOnTime">&#8212;</div><div class="kpi-sub">completed vs overdue</div></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card red"><div class="kpi-icon">&#128680;</div><div class="kpi-label">Overdue Projects</div><div class="kpi-value" id="perfOverdue">&#8212;</div><div class="kpi-sub">past deadline, not done</div></div>
+        <div class="kpi-card purple"><div class="kpi-icon">&#128203;</div><div class="kpi-label">Delay Reasons Logged</div><div class="kpi-value" id="perfDelayLogged">&#8212;</div><div class="kpi-sub">projects with noted reason</div></div>
+        <div class="kpi-card pink"><div class="kpi-icon">&#128290;</div><div class="kpi-label">Unique Delay Reasons</div><div class="kpi-value" id="perfDelayUnique">&#8212;</div><div class="kpi-sub">distinct issues</div></div>
+        <div class="kpi-card indigo"><div class="kpi-icon">&#11088;</div><div class="kpi-label">Best Technician</div><div class="kpi-value" id="perfBestTech" style="font-size:16px;padding-top:6px">&#8212;</div><div class="kpi-sub" id="perfBestTechSub">by completion rate</div></div>
+      </div>
+      <div class="charts-row-2">
+        <div class="chart-card"><div class="card-title">Install Days Distribution <span class="card-sub">projects per bracket</span></div><div class="chart-wrap-lg"><canvas id="daysDistChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Avg Install Days by Product</div><div class="chart-wrap-lg"><canvas id="avgDaysByProdChart"></canvas></div></div>
+      </div>
+      <div class="charts-row-2">
+        <div class="chart-card"><div class="card-title">Supply-to-Start Gap Distribution <span class="card-sub">days</span></div><div class="chart-wrap-lg"><canvas id="supplyGapChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Top Delay Reasons</div><div class="chart-wrap-lg"><canvas id="perfDelayChart"></canvas></div></div>
+      </div>
+    </div>
+    <!-- TECHNICIANS -->
+    <div class="tab-section" id="tab-technicians">
+      <div class="kpi-row">
+        <div class="kpi-card green"><div class="kpi-icon">&#128119;</div><div class="kpi-label">Active Technicians</div><div class="kpi-value" id="techTotal">&#8212;</div><div class="kpi-sub">with assigned projects</div></div>
+        <div class="kpi-card blue"><div class="kpi-icon">&#127942;</div><div class="kpi-label">Most Projects</div><div class="kpi-value" id="techBusiest" style="font-size:16px;padding-top:6px">&#8212;</div><div class="kpi-sub" id="techBusiestSub">&#8212;</div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">&#11088;</div><div class="kpi-label">Top Completion %</div><div class="kpi-value" id="techTopRate" style="font-size:16px;padding-top:6px">&#8212;</div><div class="kpi-sub" id="techTopRateSub">&#8212;</div></div>
+        <div class="kpi-card teal"><div class="kpi-icon">&#9889;</div><div class="kpi-label">Fastest (Avg Days)</div><div class="kpi-value" id="techFastest" style="font-size:16px;padding-top:6px">&#8212;</div><div class="kpi-sub" id="techFastestSub">&#8212;</div></div>
+      </div>
+      <div class="charts-row-2">
+        <div class="chart-card"><div class="card-title">Completed vs In Progress by Technician</div><div class="chart-wrap-lg"><canvas id="techStackChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Completion Rate by Technician</div><div class="chart-wrap-lg"><canvas id="techRateChart"></canvas></div></div>
+      </div>
+      <div class="table-section" style="margin-top:0">
+        <div class="table-header"><div class="section-title">&#128119; Technician Leaderboard</div></div>
+        <div class="tbl-wrap"><table><thead><tr><th>&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</th><th>Total</th><th>Completed</th><th>In Progress</th><th>Overdue</th><th>Rate %</th><th>Avg Days</th><th>Avg Visits</th><th>Progress</th></tr></thead><tbody id="techBody"></tbody></table></div>
+      </div>
+    </div>
+    <!-- DELAYS -->
+    <div class="tab-section" id="tab-delays">
+      <div class="kpi-row">
+        <div class="kpi-card red"><div class="kpi-icon">&#128680;</div><div class="kpi-label">Overdue Projects</div><div class="kpi-value" id="delOverdue">&#8212;</div><div class="kpi-sub">past delivery date</div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">&#128221;</div><div class="kpi-label">Delay Reasons Logged</div><div class="kpi-value" id="delLogged">&#8212;</div><div class="kpi-sub">projects with noted reason</div></div>
+        <div class="kpi-card purple"><div class="kpi-icon">&#128290;</div><div class="kpi-label">Unique Delay Reasons</div><div class="kpi-value" id="delUnique">&#8212;</div><div class="kpi-sub">distinct issues</div></div>
+        <div class="kpi-card teal"><div class="kpi-icon">&#128203;</div><div class="kpi-label-ar">&#1605;&#1604;&#1575;&#1581;&#1592;&#1575;&#1578; &#1575;&#1604;&#1578;&#1587;&#1604;&#1610;&#1605;</div><div class="kpi-value" id="delNotes">&#8212;</div><div class="kpi-sub">delivery notes status</div></div>
+      </div>
+      <div class="charts-row-2">
+        <div class="chart-card"><div class="card-title">Delay Reasons Breakdown</div><div class="chart-wrap-lg"><canvas id="delReasonsChart"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Overdue by &#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</div><div class="chart-wrap-lg"><canvas id="delByTechChart"></canvas></div></div>
+      </div>
+      <div class="table-section" style="margin-top:0">
+        <div class="table-header"><div class="section-title">&#128680; Overdue Projects</div><span class="count-badge badge-red" id="overdueCountBadge">0</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Client</th><th>Product</th><th>Project #</th><th>Status</th><th>&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</th><th>Delivery Date</th><th>Delay Reason</th></tr></thead><tbody id="overdueBody"></tbody></table></div>
+      </div>
+      <div class="table-section" style="margin-top:0">
+        <div class="table-header"><div class="section-title">&#128221; Projects with Delay Reasons</div><span class="count-badge badge-orange" id="delayLoggedBadge">0</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Client</th><th>Product</th><th>Status</th><th>&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</th><th>Delay Reason</th></tr></thead><tbody id="delayReasonsBody"></tbody></table></div>
+      </div>
+    </div>
+    <!-- ALL PROJECTS -->
+    <div class="tab-section" id="tab-projects">
+      <div class="table-section" style="margin-top:0">
+        <div class="table-header"><div class="section-title">&#128203; All Projects</div><span class="count-badge" id="allCountBadge">0</span></div>
+        <div class="filter-row">
+          <input type="text" id="searchAll" placeholder="&#128269; Search client or project #..." oninput="renderAll()">
+          <select id="filterStatusAll" onchange="renderAll()"><option value="">All statuses</option></select>
+          <select id="filterProductAll" onchange="renderAll()"><option value="">All products</option></select>
+          <select id="filterTechAll" onchange="renderAll()"><option value="">&#1603;&#1604; &#1575;&#1604;&#1601;&#1606;&#1610;&#1610;&#1606;</option></select>
         </div>
-        <span class="count-badge" id="allCountBadge">0</span>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Client</th><th>Product</th><th>Project #</th><th>Address</th><th>Status</th><th>&#1601;&#1606;&#1609; &#1575;&#1604;&#1578;&#1585;&#1603;&#1610;&#1576;</th><th>Supply Date</th><th>Install Start</th><th>Delivery Date</th><th>Days</th><th>Visits</th></tr></thead><tbody id="allBody"></tbody></table></div>
+        <div class="pagination" id="allPag"></div>
       </div>
-      <div class="filter-row" style="margin-bottom:14px">
-        <input type="text" id="searchAll" placeholder="🔍  Search client or project #..." oninput="renderAllTable()">
-        <select id="filterStatusAll" onchange="renderAllTable()">
-          <option value="">All statuses</option>
-        </select>
-        <select id="filterProductAll" onchange="renderAllTable()">
-          <option value="">All products</option>
-        </select>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Client</th>
-              <th>Product</th>
-              <th>Project #</th>
-              <th>Address</th>
-              <th>Status</th>
-              <th>فنى التركيب</th>
-              <th>Supply Date</th>
-              <th>Install Start</th>
-            </tr>
-          </thead>
-          <tbody id="allTableBody"></tbody>
-        </table>
-      </div>
-      <div class="pagination" id="allPagination"></div>
     </div>
-
-  </div><!-- /dashboard -->
-</div><!-- /content -->
-
-<div class="footer">Kitchino — High-End Kitchens & Furniture, Egypt · Installation Follow-up Dashboard</div>
-
+  </div>
+</div>
+<div class="footer">Kitchino &#8212; High-End Kitchens &amp; Furniture, Egypt &middot; Installation Follow-up Dashboard</div>
 <script>
-// ─── CONFIG ───────────────────────────────────────────────────────────────
-const SHEET_ID = '1tV81CkmKPd04lw_9-HlCbGm43qmipCMTajYdpguRg4U';
-const SCRIPT_URL_KEY = 'kitchino_install_script_url';
-
-// Statuses shown exactly as they appear in column F (Arabic)
-
-const PRODUCT_EN = {
-  'مطبخ': 'Kitchen', 'دريسنج': 'Dressing Room',
-  'غرفه نوم': 'Bedroom', 'غرفة نوم': 'Bedroom',
-  'وحده حمام': 'Bathroom Unit', 'كتشنت': 'Kitchenette',
-  'تجاليد': 'Wall Cladding', 'برجوله': 'Pergola',
-  'غرفة اطفال': 'Kids Room', 'لاندري': 'Laundry',
-  'ستوريج': 'Storage', 'ستورجي': 'Storage',
-};
-
-function normProd(p) { return PRODUCT_EN[p] || p; }
-function normStatus(s) { return s || ''; } // Arabic status kept as-is
-
-function pillClass(status) {
-  if (status === 'تم الاستلام بدون ملاحظات') return 'pill-completed';
-  if (status === 'استلام العميل') return 'pill-client';
-  if (status === 'تركيب رخام') return 'pill-marble';
-  if (status === 'ملاحظات التسليم') return 'pill-other';
-  return 'pill-inprogress';
+const SCRIPT_URL_KEY='kitchino_install_script_url';
+const SHEET_ID='1tV81CkmKPd04lw_9-HlCbGm43qmipCMTajYdpguRg4U';
+const PAGE_SIZE=25;
+const DONE='تم الاستلام بدون ملاحظات';
+const STAGES=[
+  {ar:'موعد تركيب',color:'#6366f1'},
+  {ar:'بدايه تركيب',color:'#3b82f6'},
+  {ar:'استكمال تركيب',color:'#f59e0b'},
+  {ar:'استكمال  تركيب تفنيش',color:'#f97316'},
+  {ar:'تركيب رخام',color:'#8b5cf6'},
+  {ar:'استلام العميل',color:'#14b8a6'},
+  {ar:'ملاحظات التسليم',color:'#ef4444'},
+  {ar:DONE,color:'#22c55e'},
+];
+const PRODUCT_EN={'مطبخ':'Kitchen','دريسنج':'Dressing Room','غرفه نوم':'Bedroom','غرفة نوم':'Bedroom','وحده حمام':'Bathroom Unit','كتشنت':'Kitchenette','تجاليد':'Wall Cladding','برجوله':'Pergola','غرفة اطفال':'Kids Room','لاندري':'Laundry','ستوريج':'Storage','ستورجي':'Storage','تيفي':'TV Unit'};
+const COLORS=['#22c55e','#3b82f6','#f59e0b','#8b5cf6','#ef4444','#14b8a6','#f97316','#ec4899','#84cc16','#06b6d4','#6366f1','#a855f7'];
+function np(p){return PRODUCT_EN[p]||p;}
+function isTech(t){return t&&t.length>1&&t.length<30&&!/\d{5}/.test(t)&&t!=='Grand Total'&&t!=='إجمالي';}
+function pillCls(s){
+  if(s===DONE)return 'pill-done';
+  if(s==='استلام العميل')return 'pill-client';
+  if(s==='تركيب رخام')return 'pill-marble';
+  if(s==='ملاحظات التسليم')return 'pill-notes';
+  if(s==='موعد تركيب')return 'pill-scheduled';
+  return 'pill-progress';
 }
-
-// ─── PAGINATION ────────────────────────────────────────────────────────────
-const PAGE_SIZE = 20;
-let activeRows = [], allRowsData = [];
-let activePage = 1, allPage = 1;
-
-// ─── MODAL ─────────────────────────────────────────────────────────────────
-function openModal() {
-  document.getElementById('scriptUrl').value = localStorage.getItem(SCRIPT_URL_KEY) || '';
-  document.getElementById('modalOverlay').classList.add('show');
+function pd(s){if(!s||!s.trim())return null;let d=new Date(s);if(!isNaN(d))return d;const m=s.match(/(\d{1,2})[\/\-]([A-Za-z]+)[\/\-](\d{4})/);if(m){d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);if(!isNaN(d))return d;}return null;}
+function daysBetween(a,b){if(!a||!b)return null;return Math.round((b-a)/86400000);}
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+let allRows=[],activeRows=[],activePage=1,allPage=1,charts={};
+function switchTab(e,name){document.querySelectorAll('.tab-section').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));document.getElementById('tab-'+name).classList.add('active');e.target.classList.add('active');}
+function openModal(){document.getElementById('scriptUrl').value=localStorage.getItem(SCRIPT_URL_KEY)||'';document.getElementById('modalOverlay').classList.add('show');}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+function saveAndLoad(){const u=document.getElementById('scriptUrl').value.trim();if(!u){alert('Please enter the URL');return;}localStorage.setItem(SCRIPT_URL_KEY,u);closeModal();loadData();}
+function destroyAll(){Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};}
+function mkBar(id,labels,data,color,opts={}){if(!document.getElementById(id))return;charts[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets:[{data,backgroundColor:Array.isArray(color)?color:color,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:10}}}}, ...opts}});}
+function mkHBar(id,labels,data,color){if(!document.getElementById(id))return;charts[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets:[{data,backgroundColor:Array.isArray(color)?color:color,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:10}}}}}});}
+function mkDonut(id,labels,data,colors){if(!document.getElementById(id))return;charts[id]=new Chart(document.getElementById(id),{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors||COLORS,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:5}}}}});}
+function renderPag(cid,page,total,cb){const el=document.getElementById(cid);if(!el)return;el.innerHTML='';if(total<=1)return;const prev=document.createElement('button');prev.className='page-btn';prev.textContent='<< Prev';prev.disabled=(page===1);prev.onclick=()=>cb(page-1);el.appendChild(prev);const info=document.createElement('span');info.className='page-info';info.textContent=`Page ${page} of ${total}`;el.appendChild(info);const next=document.createElement('button');next.className='page-btn';next.textContent='Next >>';next.disabled=(page===total);next.onclick=()=>cb(page+1);el.appendChild(next);}
+function renderActive(){const q=document.getElementById('searchActive').value.toLowerCase();const sf=document.getElementById('filterStatusActive').value;const tf=document.getElementById('filterTechActive').value;const f=activeRows.filter(r=>{if(q&&!r.client.toLowerCase().includes(q)&&!r.projectNum.includes(q))return false;if(sf&&r.status!==sf)return false;if(tf&&r.technician!==tf)return false;return true;});document.getElementById('activeCountBadge').textContent=`${f.length} projects`;const tp=Math.ceil(f.length/PAGE_SIZE)||1;if(activePage>tp)activePage=1;const pg=f.slice((activePage-1)*PAGE_SIZE,activePage*PAGE_SIZE);document.getElementById('activeBody').innerHTML=pg.length===0?`<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8">No active installations</td></tr>`:pg.map(r=>`<tr><td class="muted">${r.num}</td><td><b>${r.client}</b></td><td>${np(r.product)}</td><td class="muted">${r.projectNum}</td><td class="muted">${r.address}</td><td><span class="pill ${pillCls(r.status)}" dir="rtl">${r.status}</span></td><td>${r.technician}</td><td class="muted">${r.installStart}</td></tr>`).join('');renderPag('activePag',activePage,tp,p=>{activePage=p;renderActive();});}
+function renderAll(){const q=document.getElementById('searchAll').value.toLowerCase();const sf=document.getElementById('filterStatusAll').value;const pf=document.getElementById('filterProductAll').value;const tf=document.getElementById('filterTechAll').value;const f=allRows.filter(r=>{if(q&&!r.client.toLowerCase().includes(q)&&!r.projectNum.includes(q))return false;if(sf&&r.status!==sf)return false;if(pf&&np(r.product)!==pf)return false;if(tf&&r.technician!==tf)return false;return true;});document.getElementById('allCountBadge').textContent=`${f.length} projects`;const tp=Math.ceil(f.length/PAGE_SIZE)||1;if(allPage>tp)allPage=1;const pg=f.slice((allPage-1)*PAGE_SIZE,allPage*PAGE_SIZE);document.getElementById('allBody').innerHTML=pg.length===0?`<tr><td colspan="12" style="text-align:center;padding:30px;color:#94a3b8">No projects found</td></tr>`:pg.map(r=>`<tr><td class="muted">${r.num}</td><td><b>${r.client}</b></td><td>${np(r.product)}</td><td class="muted">${r.projectNum}</td><td class="muted">${r.address}</td><td><span class="pill ${pillCls(r.status)}" dir="rtl">${r.status}</span></td><td>${r.technician}</td><td class="muted">${r.supplyDate}</td><td class="muted">${r.installStart}</td><td class="muted">${r.deliveryDate||'—'}</td><td class="muted">${r.totalDays||'—'}</td><td class="muted">${r.totalVisits||'—'}</td></tr>`).join('');renderPag('allPag',allPage,tp,p=>{allPage=p;renderAll();});}
+function setupFilters(){const aS=[...new Set(activeRows.map(r=>r.status).filter(Boolean))];const fSA=document.getElementById('filterStatusActive');fSA.innerHTML='<option value="">All statuses</option>';aS.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;fSA.appendChild(o);});const aT=[...new Set(activeRows.map(r=>r.technician).filter(isTech))].sort();const fTA=document.getElementById('filterTechActive');fTA.innerHTML='<option value="">كل الفنيين</option>';aT.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;fTA.appendChild(o);});const allS=[...new Set(allRows.map(r=>r.status).filter(Boolean))];const fSAll=document.getElementById('filterStatusAll');fSAll.innerHTML='<option value="">All statuses</option>';allS.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;fSAll.appendChild(o);});const prods=[...new Set(allRows.map(r=>np(r.product)).filter(Boolean))].sort();const fP=document.getElementById('filterProductAll');fP.innerHTML='<option value="">All products</option>';prods.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;fP.appendChild(o);});const allT=[...new Set(allRows.map(r=>r.technician).filter(isTech))].sort();const fTAll=document.getElementById('filterTechAll');fTAll.innerHTML='<option value="">كل الفنيين</option>';allT.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;fTAll.appendChild(o);});}
+function processAndRender(rows){
+  allRows=rows.filter(r=>r.num&&r.client);
+  activeRows=allRows.filter(r=>r.status!==DONE);
+  const total=allRows.length;
+  const completed=allRows.filter(r=>r.status===DONE).length;
+  const inProg=total-completed;
+  const techs=new Set(allRows.map(r=>r.technician).filter(isTech));
+  const rate=total?Math.round(completed/total*100):0;
+  const cA=allRows.filter(r=>r.status==='استلام العميل').length;
+  const dN=allRows.filter(r=>r.status==='ملاحظات التسليم').length;
+  const sc=allRows.filter(r=>r.status==='موعد تركيب').length;
+  const mb=allRows.filter(r=>r.status==='تركيب رخام').length;
+  const daysArr=allRows.map(r=>parseFloat(r.totalDays)).filter(n=>n>0&&n<500);
+  const visArr=allRows.map(r=>parseFloat(r.totalVisits)).filter(n=>n>0&&n<200);
+  const avgD=daysArr.length?(daysArr.reduce((a,b)=>a+b,0)/daysArr.length).toFixed(1):'—';
+  const avgV=visArr.length?(visArr.reduce((a,b)=>a+b,0)/visArr.length).toFixed(1):'—';
+  const gapArr=allRows.map(r=>{const d1=pd(r.supplyDate),d2=pd(r.installStart);return daysBetween(d1,d2);}).filter(g=>g!==null&&g>=0&&g<365);
+  const avgGap=gapArr.length?Math.round(gapArr.reduce((a,b)=>a+b,0)/gapArr.length):null;
+  const overdueRows=allRows.filter(r=>{if(r.status===DONE)return false;const dd=pd(r.deliveryDate);return dd&&dd<TODAY;});
+  const withDelay=allRows.filter(r=>r.delayReason&&r.delayReason.trim());
+  const uniqueDel=new Set(withDelay.map(r=>r.delayReason.trim())).size;
+  const onTimeRate=total?(Math.round(completed/(completed+overdueRows.length)*100)):null;
+  // Set Overview KPIs
+  document.getElementById('oTotal').textContent=total;
+  document.getElementById('oCompleted').textContent=completed;
+  document.getElementById('oRate').textContent=`${rate}% completion rate`;
+  document.getElementById('oInProg').textContent=inProg;
+  document.getElementById('oTechs').textContent=techs.size;
+  document.getElementById('oClientAccept').textContent=cA;
+  document.getElementById('oDeliveryNotes').textContent=dN;
+  document.getElementById('oScheduled').textContent=sc;
+  document.getElementById('oMarble').textContent=mb;
+  document.getElementById('pageSubtitle').textContent=`${total} projects · Kitchino — High-End Kitchens & Furniture, Egypt`;
+  document.getElementById('lastUpdated').textContent=`Updated ${new Date().toLocaleTimeString()}`;
+  // Pipeline KPIs
+  document.getElementById('pipRate').textContent=`${rate}%`;
+  document.getElementById('pipAvgDays').textContent=avgD;
+  document.getElementById('pipAvgVisits').textContent=avgV;
+  document.getElementById('pipOverdue').textContent=overdueRows.length;
+  // Performance KPIs
+  document.getElementById('perfAvgDays').textContent=avgD;
+  document.getElementById('perfAvgVisits').textContent=avgV;
+  document.getElementById('perfAvgGap').textContent=avgGap!==null?`${avgGap}d`:'—';
+  document.getElementById('perfOnTime').textContent=onTimeRate!==null?`${onTimeRate}%`:'—';
+  document.getElementById('perfOverdue').textContent=overdueRows.length;
+  document.getElementById('perfDelayLogged').textContent=withDelay.length;
+  document.getElementById('perfDelayUnique').textContent=uniqueDel;
+  // Delays KPIs
+  document.getElementById('delOverdue').textContent=overdueRows.length;
+  document.getElementById('delLogged').textContent=withDelay.length;
+  document.getElementById('delUnique').textContent=uniqueDel;
+  document.getElementById('delNotes').textContent=dN;
+  document.getElementById('overdueCountBadge').textContent=`${overdueRows.length} projects`;
+  document.getElementById('delayLoggedBadge').textContent=`${withDelay.length} projects`;
+  setupFilters();
+  destroyAll();
+  renderOverviewCharts();
+  renderPipelineTab(gapArr,daysArr);
+  renderPerformanceCharts(daysArr,gapArr,withDelay);
+  renderTechnicians(overdueRows);
+  renderDelayCharts(overdueRows,withDelay);
+  renderActive();
+  renderAll();
+  renderOverdueTable(overdueRows);
+  renderDelayTable(withDelay);
+  document.getElementById('loadingState').style.display='none';
+  document.getElementById('dashboard').style.display='block';
 }
-function closeModal() {
-  document.getElementById('modalOverlay').classList.remove('show');
+function renderOverviewCharts(){
+  const sC={};allRows.forEach(r=>{const l=r.status||'Unknown';sC[l]=(sC[l]||0)+1;});
+  const knownAr=STAGES.map(s=>s.ar);
+  const sLabels=[...STAGES.filter(s=>sC[s.ar]).map(s=>s.ar),...Object.keys(sC).filter(s=>!knownAr.includes(s))];
+  const sColors=[...STAGES.filter(s=>sC[s.ar]).map(s=>s.color),...Object.keys(sC).filter(s=>!knownAr.includes(s)).map(()=>'#94a3b8')];
+  document.getElementById('statusCount').textContent=`· ${allRows.length} total`;
+  mkDonut('statusChart',sLabels,sLabels.map(l=>sC[l]||0),sColors);
+  const tC={};allRows.forEach(r=>{if(!isTech(r.technician))return;tC[r.technician]=(tC[r.technician]||0)+1;});
+  const tS=Object.entries(tC).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkHBar('techChart',tS.map(([k])=>k),tS.map(([,v])=>v),'#3b82f6');
+  const pC={};allRows.forEach(r=>{const p=np(r.product)||'Other';pC[p]=(pC[p]||0)+1;});
+  const pS=Object.entries(pC).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkDonut('productChart',pS.map(([k])=>k),pS.map(([,v])=>v));
 }
-function saveAndLoad() {
-  const url = document.getElementById('scriptUrl').value.trim();
-  if (!url) { alert('Please enter the Apps Script URL'); return; }
-  localStorage.setItem(SCRIPT_URL_KEY, url);
-  closeModal();
-  loadData();
+function renderPipelineTab(gapArr,daysArr){
+  const sC={};allRows.forEach(r=>{sC[r.status]=(sC[r.status]||0)+1;});
+  const max=Math.max(...Object.values(sC),1);
+  const knownAr=STAGES.map(s=>s.ar);
+  const allStages=[...STAGES,...Object.keys(sC).filter(s=>!knownAr.includes(s)).map(s=>({ar:s,color:'#94a3b8'}))];
+  document.getElementById('pipelineRow').innerHTML=STAGES.map(s=>{const cnt=sC[s.ar]||0;const pct=Math.round(cnt/max*100);return `<div class="stage-card"><div class="stage-count" style="color:${s.color}">${cnt}</div><div class="stage-name">${s.ar}</div><div class="stage-bar"><div class="stage-fill" style="width:${pct}%;background:${s.color}"></div></div></div>`;}).join('');
+  mkHBar('stageBarChart',allStages.map(s=>s.ar),allStages.map(s=>sC[s.ar]||0),allStages.map(s=>s.color));
+  const ps={};allRows.forEach(r=>{const p=np(r.product)||'Other';if(!ps[p])ps[p]={t:0,d:0};ps[p].t++;if(r.status===DONE)ps[p].d++;});
+  const pS2=Object.entries(ps).sort((a,b)=>b[1].t-a[1].t).slice(0,10);
+  mkBar('productCompChart',pS2.map(([k])=>k),pS2.map(([,v])=>Math.round(v.d/v.t*100)),pS2.map(([,v])=>{const r=v.d/v.t;return r>0.7?'#22c55e':r>0.4?'#f59e0b':'#ef4444';}),{scales:{y:{max:100,ticks:{callback:v=>v+'%',font:{size:10}}},x:{ticks:{font:{size:10}}}}});
 }
-
-// ─── CHARTS ────────────────────────────────────────────────────────────────
-let statusChart, techChart, productChart;
-
-function destroyCharts() {
-  [statusChart, techChart, productChart].forEach(c => { if (c) c.destroy(); });
+function renderPerformanceCharts(daysArr,gapArr,withDelay){
+  const bk=['1-7','8-14','15-21','22-30','31-45','46-60','61-90','90+'];const bd=bk.map(()=>0);
+  daysArr.forEach(d=>{if(d<=7)bd[0]++;else if(d<=14)bd[1]++;else if(d<=21)bd[2]++;else if(d<=30)bd[3]++;else if(d<=45)bd[4]++;else if(d<=60)bd[5]++;else if(d<=90)bd[6]++;else bd[7]++;});
+  mkBar('daysDistChart',bk,bd,'#3b82f6');
+  const pd2={};allRows.forEach(r=>{const p=np(r.product)||'Other';const d=parseFloat(r.totalDays);if(d>0&&d<500){if(!pd2[p])pd2[p]=[];pd2[p].push(d);}});
+  const pds=Object.entries(pd2).map(([k,v])=>([k,v.reduce((a,b)=>a+b,0)/v.length])).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkBar('avgDaysByProdChart',pds.map(([k])=>k),pds.map(([,v])=>+v.toFixed(1)),'#8b5cf6');
+  const gb=['0-3','4-7','8-14','15-21','22-30','31+'];const gd=gb.map(()=>0);
+  gapArr.forEach(g=>{if(g<=3)gd[0]++;else if(g<=7)gd[1]++;else if(g<=14)gd[2]++;else if(g<=21)gd[3]++;else if(g<=30)gd[4]++;else gd[5]++;});
+  mkBar('supplyGapChart',gb,gd,'#14b8a6');
+  const dr={};withDelay.forEach(r=>{const k=r.delayReason.trim();dr[k]=(dr[k]||0)+1;});
+  const drs=Object.entries(dr).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkHBar('perfDelayChart',drs.map(([k])=>k),drs.map(([,v])=>v),'#ef4444');
 }
-
-function renderCharts(rows) {
-  destroyCharts();
-
-  // Status chart
-  const statusCounts = {};
-  rows.forEach(r => {
-    const l = normStatus(r.status) || 'Unknown';
-    statusCounts[l] = (statusCounts[l] || 0) + 1;
-  });
-  const sLabels = Object.keys(statusCounts);
-  const sData = Object.values(statusCounts);
-  document.getElementById('statusCount').textContent = `· ${rows.length} total`;
-  statusChart = new Chart(document.getElementById('statusChart'), {
-    type: 'doughnut',
-    data: { labels: sLabels, datasets: [{ data: sData, backgroundColor: ['#22c55e','#f59e0b','#3b82f6','#8b5cf6','#ef4444','#06b6d4','#f97316','#84cc16'], borderWidth: 2, borderColor: '#fff' }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10, padding: 5 } } } }
-  });
-
-  // Tech chart
-  const techCounts = {};
-  rows.forEach(r => {
-    const t = r.technician;
-    if (!t || t.length > 25 || /\d{5}/.test(t)) return;
-    techCounts[t] = (techCounts[t] || 0) + 1;
-  });
-  const tSorted = Object.entries(techCounts).sort((a,b) => b[1]-a[1]).slice(0, 10);
-  techChart = new Chart(document.getElementById('techChart'), {
-    type: 'bar',
-    data: { labels: tSorted.map(([k]) => k), datasets: [{ data: tSorted.map(([,v]) => v), backgroundColor: '#3b82f6', borderRadius: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } } }
-  });
-
-  // Product chart
-  const prodCounts = {};
-  rows.forEach(r => {
-    const p = normProd(r.product);
-    if (!p) return;
-    prodCounts[p] = (prodCounts[p] || 0) + 1;
-  });
-  const pSorted = Object.entries(prodCounts).sort((a,b) => b[1]-a[1]).slice(0, 10);
-  productChart = new Chart(document.getElementById('productChart'), {
-    type: 'bar',
-    data: { labels: pSorted.map(([k]) => k), datasets: [{ data: pSorted.map(([,v]) => v), backgroundColor: '#8b5cf6', borderRadius: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } } }
-  });
-}
-
-// ─── TABLE RENDERING ────────────────────────────────────────────────────────
-function renderPagination(containerId, currentPage, totalPages, onPageChange) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = '';
-  if (totalPages <= 1) return;
-  const prev = document.createElement('button');
-  prev.className = 'page-btn'; prev.textContent = '← Prev';
-  prev.disabled = currentPage === 1;
-  prev.onclick = () => { onPageChange(currentPage - 1); };
-  el.appendChild(prev);
-  const info = document.createElement('span');
-  info.className = 'page-info'; info.textContent = `Page ${currentPage} of ${totalPages}`;
-  el.appendChild(info);
-  const next = document.createElement('button');
-  next.className = 'page-btn'; next.textContent = 'Next →';
-  next.disabled = currentPage === totalPages;
-  next.onclick = () => { onPageChange(currentPage + 1); };
-  el.appendChild(next);
-}
-
-function renderActiveTable() {
-  const search = document.getElementById('searchActive').value.toLowerCase();
-  const statusF = document.getElementById('filterStatusActive').value;
-  const techF = document.getElementById('filterTechActive').value;
-
-  const filtered = activeRows.filter(r => {
-    if (search && !r.client.toLowerCase().includes(search) && !r.projectNum.includes(search)) return false;
-    if (statusF && r.status !== statusF) return false;
-    if (techF && r.technician !== techF) return false;
-    return true;
-  });
-
-  document.getElementById('activeCountBadge').textContent = `${filtered.length} projects`;
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
-  if (activePage > totalPages) activePage = 1;
-  const pageRows = filtered.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
-
-  const tbody = document.getElementById('activeTableBody');
-  tbody.innerHTML = pageRows.length === 0
-    ? `<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8">No active installations found</td></tr>`
-    : pageRows.map(r => `<tr>
-        <td class="muted">${r.num}</td>
-        <td>${r.client}</td>
-        <td>${normProd(r.product)}</td>
-        <td class="muted">${r.projectNum}</td>
-        <td>${r.address}</td>
-        <td><span class="pill ${pillClass(r.status)}" dir="rtl">${normStatus(r.status)}</span></td>
-        <td>${r.technician}</td>
-        <td class="muted">${r.installStart}</td>
-      </tr>`).join('');
-
-  renderPagination('activePagination', activePage, totalPages, (p) => { activePage = p; renderActiveTable(); });
-}
-
-function renderAllTable() {
-  const search = document.getElementById('searchAll').value.toLowerCase();
-  const statusF = document.getElementById('filterStatusAll').value;
-  const prodF = document.getElementById('filterProductAll').value;
-
-  const filtered = allRowsData.filter(r => {
-    if (search && !r.client.toLowerCase().includes(search) && !r.projectNum.includes(search)) return false;
-    if (statusF && r.status !== statusF) return false;
-    if (prodF && normProd(r.product) !== prodF) return false;
-    return true;
-  });
-
-  document.getElementById('allCountBadge').textContent = `${filtered.length} projects`;
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
-  if (allPage > totalPages) allPage = 1;
-  const pageRows = filtered.slice((allPage - 1) * PAGE_SIZE, allPage * PAGE_SIZE);
-
-  const tbody = document.getElementById('allTableBody');
-  tbody.innerHTML = pageRows.length === 0
-    ? `<tr><td colspan="9" style="text-align:center;padding:30px;color:#94a3b8">No projects found</td></tr>`
-    : pageRows.map(r => `<tr>
-        <td class="muted">${r.num}</td>
-        <td>${r.client}</td>
-        <td>${normProd(r.product)}</td>
-        <td class="muted">${r.projectNum}</td>
-        <td>${r.address}</td>
-        <td><span class="pill ${pillClass(r.status)}" dir="rtl">${normStatus(r.status)}</span></td>
-        <td>${r.technician}</td>
-        <td class="muted">${r.supplyDate}</td>
-        <td class="muted">${r.installStart}</td>
-      </tr>`).join('');
-
-  renderPagination('allPagination', allPage, totalPages, (p) => { allPage = p; renderAllTable(); });
-}
-
-// ─── FILTERS SETUP ──────────────────────────────────────────────────────────
-function setupFilters(rows) {
-  // Active status filter
-  const activeStatuses = [...new Set(activeRows.map(r => r.status).filter(Boolean))];
-  const fSA = document.getElementById('filterStatusActive');
-  fSA.innerHTML = '<option value="">All statuses</option>';
-  activeStatuses.forEach(s => {
-    const o = document.createElement('option');
-    o.value = s; o.textContent = normStatus(s); fSA.appendChild(o);
-  });
-
-  // Active tech filter
-  const techs = [...new Set(activeRows.map(r => r.technician).filter(t => t && t.length < 25 && !/\d{5}/.test(t)))].sort();
-  const fT = document.getElementById('filterTechActive');
-  fT.innerHTML = '<option value="">كل الفنيين</option>';
-  techs.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; fT.appendChild(o); });
-
-  // All status filter
-  const allStatuses = [...new Set(rows.map(r => r.status).filter(Boolean))];
-  const fSAll = document.getElementById('filterStatusAll');
-  fSAll.innerHTML = '<option value="">All statuses</option>';
-  allStatuses.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = normStatus(s); fSAll.appendChild(o); });
-
-  // All product filter
-  const prods = [...new Set(rows.map(r => normProd(r.product)).filter(Boolean))].sort();
-  const fP = document.getElementById('filterProductAll');
-  fP.innerHTML = '<option value="">All products</option>';
-  prods.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; fP.appendChild(o); });
-}
-
-// ─── DATA PARSING ───────────────────────────────────────────────────────────
-function parseMarkdownTable(content) {
-  const lines = content.split('\n').filter(l => l.trim().startsWith('|') && !l.trim().startsWith('| :-:'));
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split('|').map(c => c.trim());
-    if (cols.length < 8) continue;
-    const num = cols[1];
-    if (!num || num === 'ح' || num === 'الحالة' || !/^\d+$/.test(num)) continue;
-    rows.push({
-      num: cols[1], client: cols[2] || '', product: cols[3] || '',
-      projectNum: cols[4] || '', address: cols[5] || '', status: cols[6] || '',
-      supplyDate: (cols[7] || '').replace('&#10;', ' '), installStart: cols[8] || '',
-      technician: cols[9] || '', deliveryDate: cols[16] || '', delayReason: cols[17] || '',
-    });
+function renderTechnicians(overdueRows){
+  const st={};
+  allRows.forEach(r=>{if(!isTech(r.technician))return;const t=r.technician;if(!st[t])st[t]={total:0,done:0,inProg:0,overdue:0,days:[],visits:[]};st[t].total++;if(r.status===DONE)st[t].done++;else st[t].inProg++;const d=parseFloat(r.totalDays);if(d>0&&d<500)st[t].days.push(d);const v=parseFloat(r.totalVisits);if(v>0&&v<200)st[t].visits.push(v);});
+  overdueRows.forEach(r=>{if(st[r.technician])st[r.technician].overdue++;});
+  const sorted=Object.entries(st).sort((a,b)=>b[1].total-a[1].total);
+  document.getElementById('techTotal').textContent=sorted.length;
+  if(sorted.length){
+    const b=sorted[0];document.getElementById('techBusiest').textContent=b[0];document.getElementById('techBusiestSub').textContent=`${b[1].total} projects`;
+    const byRate=sorted.filter(([,v])=>v.total>=3).sort((a,b)=>b[1].done/b[1].total-a[1].done/a[1].total);
+    if(byRate.length){document.getElementById('techTopRate').textContent=byRate[0][0];document.getElementById('techTopRateSub').textContent=`${Math.round(byRate[0][1].done/byRate[0][1].total*100)}% completion`;document.getElementById('perfBestTech').textContent=byRate[0][0];document.getElementById('perfBestTechSub').textContent=`${Math.round(byRate[0][1].done/byRate[0][1].total*100)}% completion rate`;}
+    const bySpd=sorted.filter(([,v])=>v.days.length>=2).sort((a,b)=>(a[1].days.reduce((x,y)=>x+y,0)/a[1].days.length)-(b[1].days.reduce((x,y)=>x+y,0)/b[1].days.length));
+    if(bySpd.length){const avg=bySpd[0][1].days.reduce((x,y)=>x+y,0)/bySpd[0][1].days.length;document.getElementById('techFastest').textContent=bySpd[0][0];document.getElementById('techFastestSub').textContent=`avg ${avg.toFixed(1)} days`;}
   }
-  return rows;
+  const names=sorted.map(([k])=>k);
+  charts['techStackChart']=new Chart(document.getElementById('techStackChart'),{type:'bar',data:{labels:names,datasets:[{label:'Completed',data:sorted.map(([,v])=>v.done),backgroundColor:'#22c55e',borderRadius:2},{label:'In Progress',data:sorted.map(([,v])=>v.inProg),backgroundColor:'#f59e0b',borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,ticks:{font:{size:10}}}}}});
+  const rates=sorted.map(([,v])=>Math.round(v.done/v.total*100));
+  mkBar('techRateChart',names,rates,rates.map(r=>r>=70?'#22c55e':r>=40?'#f59e0b':'#ef4444'),{scales:{y:{max:100,ticks:{callback:v=>v+'%',font:{size:10}}},x:{ticks:{font:{size:10}}}}});
+  document.getElementById('techBody').innerHTML=sorted.map(([name,v])=>{const r=Math.round(v.done/v.total*100);const aD=v.days.length?(v.days.reduce((a,b)=>a+b,0)/v.days.length).toFixed(1):'—';const aV=v.visits.length?(v.visits.reduce((a,b)=>a+b,0)/v.visits.length).toFixed(1):'—';const col=r>=70?'var(--green)':r>=40?'var(--orange)':'var(--red)';return `<tr><td><b>${name}</b></td><td>${v.total}</td><td style="color:var(--green);font-weight:600">${v.done}</td><td style="color:var(--orange)">${v.inProg}</td><td style="color:${v.overdue>0?'var(--red)':'var(--muted)'}">${v.overdue}</td><td><b style="color:${col}">${r}%</b></td><td class="muted">${aD}</td><td class="muted">${aV}</td><td><div class="pbar" style="min-width:70px"><div class="pbar-fill" style="width:${r}%;background:${col}"></div></div></td></tr>`;}).join('');
 }
-
-// ─── DATA LOADING ───────────────────────────────────────────────────────────
-async function loadData() {
-  const scriptUrl = localStorage.getItem(SCRIPT_URL_KEY);
-  document.getElementById('loadingState').style.display = 'block';
-  document.getElementById('connectState').style.display = 'none';
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('refreshIcon').innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px"></span>';
-
-  try {
-    let rows;
-
-    if (scriptUrl) {
-      // Fetch from Apps Script
-      const res = await fetch(`${scriptUrl}?action=getInstallations`);
-      const data = await res.json();
-      rows = data.rows || [];
-    } else {
-      // Fallback: try Google Sheets CSV (requires public access)
-      const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
-      const res = await fetch(csvUrl);
-      if (!res.ok) throw new Error('Sheet not publicly accessible. Please connect via Apps Script.');
-      const text = await res.text();
-      rows = parseCSV(text);
-    }
-
-    processAndRender(rows);
-
-  } catch (e) {
-    document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('connectState').style.display = 'block';
-    document.getElementById('connectState').innerHTML = `
-      <div class="icon">⚠️</div>
-      <h3>Connection needed</h3>
-      <p>${e.message || 'Could not load data.'}<br>Click <strong>⚙ Connect Sheet</strong> to set up the Apps Script connection.</p>
-    `;
-  }
-
-  document.getElementById('refreshIcon').textContent = '↻';
+function renderDelayCharts(overdueRows,withDelay){
+  const dr={};withDelay.forEach(r=>{const k=r.delayReason.trim();dr[k]=(dr[k]||0)+1;});
+  const drs=Object.entries(dr).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkHBar('delReasonsChart',drs.map(([k])=>k),drs.map(([,v])=>v),'#f59e0b');
+  const ot={};overdueRows.forEach(r=>{if(!isTech(r.technician))return;ot[r.technician]=(ot[r.technician]||0)+1;});
+  const ots=Object.entries(ot).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkHBar('delByTechChart',ots.map(([k])=>k),ots.map(([,v])=>v),'#ef4444');
 }
-
-function parseCSV(text) {
-  const lines = text.split('\n');
-  const rows = [];
-  for (let i = 2; i < lines.length; i++) {
-    const cols = parseCSVLine(lines[i]);
-    if (cols.length < 6 || !cols[0] || !/^\d+$/.test(cols[0].trim())) continue;
-    rows.push({
-      num: cols[0]?.trim(), client: cols[1]?.trim(), product: cols[2]?.trim(),
-      projectNum: cols[3]?.trim(), address: cols[4]?.trim(), status: cols[5]?.trim(),
-      supplyDate: cols[6]?.trim(), installStart: cols[7]?.trim(), technician: cols[8]?.trim(),
-      deliveryDate: cols[15]?.trim(), delayReason: cols[16]?.trim(),
-    });
-  }
-  return rows;
-}
-
-function parseCSVLine(line) {
-  const result = [];
-  let current = ''; let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    if (line[i] === '"') { inQuotes = !inQuotes; }
-    else if (line[i] === ',' && !inQuotes) { result.push(current); current = ''; }
-    else { current += line[i]; }
-  }
-  result.push(current);
-  return result;
-}
-
-function processAndRender(rows) {
-  allRowsData = rows.filter(r => r.num && r.client);
-  activeRows = allRowsData.filter(r => r.status !== 'تم الاستلام بدون ملاحظات');
-
-  const total = allRowsData.length;
-  const completed = allRowsData.filter(r => r.status === 'تم الاستلام بدون ملاحظات').length;
-  const inProg = total - completed;
-  const techs = new Set(allRowsData.map(r => r.technician).filter(t => t && t.length < 25 && !/\d{5}/.test(t)));
-
-  const clientAccept   = allRowsData.filter(r => r.status === 'استلام العميل').length;
-  const deliveryNotes  = allRowsData.filter(r => r.status === 'ملاحظات التسليم').length;
-  const scheduled      = allRowsData.filter(r => r.status === 'موعد تركيب').length;
-  const marble         = allRowsData.filter(r => r.status === 'تركيب رخام').length;
-
-  document.getElementById('kpiTotal').textContent = total;
-  document.getElementById('kpiCompleted').textContent = completed;
-  document.getElementById('kpiRate').textContent = `${Math.round(completed / total * 100)}% completion rate`;
-  document.getElementById('kpiInProgress').textContent = inProg;
-  document.getElementById('kpiTechs').textContent = techs.size;
-  document.getElementById('kpiClientAccept').textContent  = clientAccept;
-  document.getElementById('kpiDeliveryNotes').textContent = deliveryNotes;
-  document.getElementById('kpiScheduled').textContent     = scheduled;
-  document.getElementById('kpiMarble').textContent        = marble;
-  document.getElementById('pageSubtitle').textContent = `${total} projects tracked · Kitchino — High-End Kitchens & Furniture, Egypt`;
-  document.getElementById('lastUpdated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
-
-  setupFilters(allRowsData);
-  renderCharts(allRowsData);
-  renderActiveTable();
-  renderAllTable();
-
-  document.getElementById('loadingState').style.display = 'none';
-  document.getElementById('dashboard').style.display = 'block';
-}
-
-// ─── INIT ───────────────────────────────────────────────────────────────────
-window.addEventListener('load', () => {
-  // Try to load — will fall back to connect state if no script URL and sheet not public
-  loadData();
-});
+function renderOverdueTable(overdueRows){document.getElementById('overdueBody').innerHTML=overdueRows.length===0?`<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8">No overdue projects &#9989;</td></tr>`:overdueRows.map(r=>`<tr><td class="muted">${r.num}</td><td><b>${r.client}</b></td><td>${np(r.product)}</td><td class="muted">${r.projectNum}</td><td><span class="pill ${pillCls(r.status)}" dir="rtl">${r.status}</span></td><td>${r.technician}</td><td style="color:var(--red);font-weight:600">${r.deliveryDate}</td><td class="muted">${r.delayReason||'—'}</td></tr>`).join('');}
+function renderDelayTable(withDelay){document.getElementById('delayReasonsBody').innerHTML=withDelay.length===0?`<tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8">No delay reasons logged</td></tr>`:withDelay.map(r=>`<tr><td class="muted">${r.num}</td><td><b>${r.client}</b></td><td>${np(r.product)}</td><td><span class="pill ${pillCls(r.status)}" dir="rtl">${r.status}</span></td><td>${r.technician}</td><td class="muted">${r.delayReason}</td></tr>`).join('');}
+function parseCSVLine(l){const res=[];let cur='';let q=false;for(let i=0;i<l.length;i++){if(l[i]==='"'){q=!q;}else if(l[i]===','&&!q){res.push(cur);cur='';}else{cur+=l[i];}}res.push(cur);return res;}
+function parseCSV(text){const lines=text.split('\n');const rows=[];for(let i=2;i<lines.length;i++){const c=parseCSVLine(lines[i]);if(c.length<6||!c[0]||!/^\d+$/.test(c[0].trim()))continue;rows.push({num:c[0]?.trim(),client:c[1]?.trim(),product:c[2]?.trim(),projectNum:c[3]?.trim(),address:c[4]?.trim(),status:c[5]?.trim(),supplyDate:c[6]?.trim(),installStart:c[7]?.trim(),technician:c[8]?.trim(),totalVisits:c[12]?.trim(),totalDays:c[13]?.trim(),deliveryDate:c[15]?.trim(),delayReason:c[16]?.trim()});}return rows;}
+async function loadData(){const su=localStorage.getItem(SCRIPT_URL_KEY);document.getElementById('loadingState').style.display='block';document.getElementById('connectState').style.display='none';document.getElementById('dashboard').style.display='none';document.getElementById('refreshIcon').innerHTML='<span class="spinner" style="width:14px;height:14px;border-width:2px"></span>';try{let rows;if(su){const res=await fetch(`${su}?action=getInstallations`);const data=await res.json();rows=data.rows||[];}else{const csvUrl=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;const res=await fetch(csvUrl);if(!res.ok)throw new Error('Sheet not accessible. Click ⚙ Connect Sheet to set up.');rows=parseCSV(await res.text());}processAndRender(rows);}catch(e){document.getElementById('loadingState').style.display='none';document.getElementById('connectState').style.display='block';document.getElementById('connectState').innerHTML=`<div class="icon">&#9888;&#65039;</div><h3>Connection needed</h3><p>${e.message||'Could not load data.'}</p>`;}document.getElementById('refreshIcon').textContent='↻';}
+window.addEventListener('load',loadData);
 </script>
 </body>
 </html>
